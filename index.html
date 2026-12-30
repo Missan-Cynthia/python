@@ -3,17 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f4ed">
+  <meta name="theme-color" content="#F2EDE6">
   <title>Python 練習室</title>
   <style>
     :root {
       color-scheme: light;
-      --paper: #f6f4ed;
-      --ink: #152e29;
-      --muted: #4f645c;
-      --line: #d9ded1;
-      --green: #155746;
-      --code: #112d27;
+      --paper: #F2EDE6;
+      --ink: #4B362E;
+      --accent: #E8ABB3;
+      --surface: #FCF8F3;
+      --muted: #705449;
+      --line: #DAC9C0;
+      --control-border: #A08076;
+      --accent-hover: #E197A2;
+      --accent-soft: #F4DBDC;
+      --focus: #89535F;
+      --danger: #783944;
       --mono: Consolas, "SFMono-Regular", monospace;
       font-family: system-ui, "Microsoft JhengHei", sans-serif;
       color: var(--ink);
@@ -24,44 +29,43 @@
     button, select, input, textarea { font: inherit; }
     button, select { cursor: pointer; }
     button:disabled { cursor: default; opacity: .55; }
-    :focus-visible { outline: 3px solid #6d9970; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
     .wrap { width: min(1080px, calc(100% - 48px)); margin-inline: auto; }
     .top { border-bottom: 1px solid var(--line); }
     .top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 69px; gap: 12px; }
     .brand { font-weight: 750; display: flex; align-items: center; gap: 10px; }
-    .mark { background: var(--green); color: #fff; font: 700 15px var(--mono); padding: 9px 8px; border-radius: 9px; }
+    .mark { background: var(--ink); color: var(--accent); font: 700 15px var(--mono); padding: 9px 8px; border-radius: 9px; }
     .offline { color: var(--muted); font-size: .85rem; white-space: nowrap; }
     main { padding-block: clamp(28px, 6vw, 80px); }
     .workspace { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 1.9fr); gap: clamp(24px, 5vw, 65px); align-items: start; }
     .lesson label { display: block; font-size: .88rem; font-weight: 700; margin-bottom: 7px; }
-    select { width: 100%; background: #fffef9; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; min-height: 46px; padding: 8px 12px; }
+    select { width: 100%; background: var(--surface); color: var(--ink); border: 1px solid var(--control-border); border-radius: 10px; min-height: 46px; padding: 8px 12px; }
     h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); letter-spacing: -.045em; line-height: 1.12; margin: 26px 0 14px; overflow-wrap: anywhere; }
     .lesson p { margin: 0; line-height: 1.8; color: var(--muted); }
-    .exercise { margin-top: 21px; padding: 14px 16px; border-radius: 11px; background: #e6eddf; }
+    .exercise { margin-top: 21px; padding: 14px 16px; border-radius: 11px; background: var(--accent-soft); }
     .exercise h2 { font-size: 1rem; margin: 0 0 4px; }
-    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fffef9; }
+    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
     .bar { min-height: 59px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 14px; }
     .bar label { display: inline-flex; gap: 9px; align-items: center; font: 700 .93rem var(--mono); }
-    .bar label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #68955e; }
-    .primary { min-height: 44px; border: 0; border-radius: 9px; background: var(--green); color: white; padding: 8px 16px; font-weight: 700; }
-    .primary:hover { background: #104737; }
-    .stop { background: #873d2e; }
-    .stop:hover { background: #6e3024; }
-    #code { display: block; width: 100%; min-height: 214px; resize: vertical; border: 0; border-radius: 0; padding: 20px 16px; background: var(--code); color: #f4faec; font: 1rem/1.65 var(--mono); tab-size: 4; }
-    #code:focus-visible { outline-offset: -4px; }
+    .bar label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--focus); }
+    .primary { min-height: 44px; border: 0; border-radius: 9px; background: var(--accent); color: var(--ink); padding: 8px 16px; font-weight: 700; }
+    .primary:hover { background: var(--accent-hover); }
+    .stop, .stop:hover { background: var(--danger); color: var(--paper); }
+    #code { display: block; width: 100%; min-height: 214px; resize: vertical; border: 0; border-radius: 0; padding: 20px 16px; background: var(--ink); color: var(--paper); font: 1rem/1.65 var(--mono); tab-size: 4; }
+    #code:focus-visible { outline-color: var(--accent); outline-offset: -4px; }
     .keys { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--line); }
-    .keys button { background: #f1f3e9; color: var(--ink); border: 1px solid var(--line); border-radius: 7px; min-width: 38px; min-height: 42px; padding-inline: 7px; font-family: var(--mono); }
-    .keys button:hover { background: #e6eddf; }
+    .keys button { background: var(--paper); color: var(--ink); border: 1px solid var(--control-border); border-radius: 7px; min-width: 38px; min-height: 42px; padding-inline: 7px; font-family: var(--mono); }
+    .keys button:hover { background: var(--accent-soft); }
     .console { padding: 14px 16px 17px; }
     .console-head { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
     .console h2 { font-size: 1rem; margin: 0; }
     #status { font-size: .85rem; color: var(--muted); }
     #output { margin: 12px 0 0; min-height: 62px; max-height: 14rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); font: .95rem/1.55 var(--mono); }
-    #output.error { color: #8b3223; }
+    #output.error { color: var(--danger); }
     #answer-form { margin-top: 10px; }
     #answer-form label { display: block; margin-bottom: 8px; overflow-wrap: anywhere; }
     .answer-row { display: flex; gap: 8px; }
-    #answer { min-width: 0; flex: 1; padding: 9px; border: 1px solid #a2b0a1; border-radius: 8px; }
+    #answer { min-width: 0; flex: 1; padding: 9px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); color: var(--ink); }
     @media (max-width: 720px) {
       .wrap { width: calc(100% - 28px); }
       .workspace { grid-template-columns: minmax(0, 1fr); }
