@@ -19,7 +19,7 @@
       --accent-soft: #F4DBDC;
       --focus: #89535F;
       --danger: #783944;
-      --mono: Consolas, "SFMono-Regular", monospace;
+      --mono: "SFMono-Regular", Menlo, Consolas, "Roboto Mono", "Liberation Mono", monospace;
       font-family: system-ui, "Microsoft JhengHei", sans-serif;
       color: var(--ink);
       background: var(--paper);
@@ -37,14 +37,24 @@
     .mark { background: var(--ink); color: var(--accent); font: 700 15px var(--mono); padding: 9px 8px; border-radius: 9px; }
     .offline { color: var(--muted); font-size: .85rem; white-space: nowrap; }
     main { padding-block: clamp(28px, 6vw, 80px); }
-    .workspace { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 1.9fr); gap: clamp(24px, 5vw, 65px); align-items: start; }
+    .workspace { width: min(760px, calc(100% - 48px)); }
     .lesson label { display: block; font-size: .88rem; font-weight: 700; margin-bottom: 7px; }
     select { width: 100%; background: var(--surface); color: var(--ink); border: 1px solid var(--control-border); border-radius: 10px; min-height: 46px; padding: 8px 12px; }
     h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); letter-spacing: -.045em; line-height: 1.12; margin: 26px 0 14px; overflow-wrap: anywhere; }
-    .lesson p { margin: 0; line-height: 1.8; color: var(--muted); }
-    .exercise { margin-top: 21px; padding: 14px 16px; border-radius: 11px; background: var(--accent-soft); }
-    .exercise h2 { font-size: 1rem; margin: 0 0 4px; }
-    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+    .lesson p, .example p, .exercise p { margin: 0; line-height: 1.75; color: var(--muted); }
+    .example, .exercise { margin-top: 24px; padding: 16px; border-radius: 12px; }
+    .example { background: var(--surface); border: 1px solid var(--line); }
+    .exercise { background: var(--accent-soft); }
+    .example h2, .exercise h2 { font-size: 1.15rem; margin: 0 0 8px; }
+    .sample-code, .example-result, .exercise-result { font: 1rem/1.65 var(--mono); tab-size: 4; }
+    .sample-code { overflow-x: auto; margin: 10px 0 12px; padding: 12px; border-radius: 8px; background: var(--ink); color: var(--paper); }
+    .sample-code code { font: inherit; }
+    .sample-code .quote { color: var(--accent); font-weight: 750; }
+    .result-label { display: block; margin-top: 12px; font-size: .9rem; font-weight: 700; }
+    .example-result, .exercise-result { margin: 3px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .exercise details { margin-top: 10px; }
+    .exercise summary { width: fit-content; cursor: pointer; font-weight: 700; padding-block: 6px; }
+    .panel { margin-top: 12px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
     .bar { min-height: 59px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 14px; }
     .bar label { display: inline-flex; gap: 9px; align-items: center; font: 700 .93rem var(--mono); }
     .bar label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--focus); }
@@ -52,6 +62,7 @@
     .primary:hover { background: var(--accent-hover); }
     .stop, .stop:hover { background: var(--danger); color: var(--paper); }
     #code { display: block; width: 100%; min-height: 214px; resize: vertical; border: 0; border-radius: 0; padding: 20px 16px; background: var(--ink); color: var(--paper); font: 1rem/1.65 var(--mono); tab-size: 4; }
+    #code::placeholder { color: #E2CCC2; }
     #code:focus-visible { outline-color: var(--accent); outline-offset: -4px; }
     .keys { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--line); }
     .keys button { background: var(--paper); color: var(--ink); border: 1px solid var(--control-border); border-radius: 7px; min-width: 38px; min-height: 42px; padding-inline: 7px; font-family: var(--mono); }
@@ -68,10 +79,10 @@
     #answer { min-width: 0; flex: 1; padding: 9px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); color: var(--ink); }
     @media (max-width: 720px) {
       .wrap { width: calc(100% - 28px); }
-      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .workspace { width: calc(100% - 28px); }
       .top .wrap { min-height: 58px; }
       h1 { margin-top: 18px; }
-      .exercise { margin-top: 14px; }
+      .example, .exercise { margin-top: 16px; }
       #code { min-height: 180px; }
     }
   </style>
@@ -89,19 +100,32 @@
       <select id="lesson"></select>
       <h1 id="lesson-title"></h1>
       <p id="lesson-summary"></p>
-      <div class="exercise">
-        <h2>動手試試</h2>
-        <p id="lesson-exercise"></p>
-      </div>
     </section>
-    <section class="panel" aria-label="Python 編輯器">
+    <section class="example" aria-labelledby="example-title">
+      <h2 id="example-title">範本</h2>
+      <p id="example-task"></p>
+      <pre class="sample-code" tabindex="0" aria-label="範本程式碼"><code id="example-code"></code></pre>
+      <span class="result-label">範本結果</span>
+      <pre class="example-result" id="example-result"></pre>
+    </section>
+    <section class="exercise" aria-labelledby="exercise-title">
+      <h2 id="exercise-title">練習題</h2>
+      <p id="lesson-exercise"></p>
+      <span class="result-label">預期結果</span>
+      <pre class="exercise-result" id="exercise-result"></pre>
+      <details id="exercise-help">
+        <summary>看提示</summary>
+        <p id="exercise-hint"></p>
+      </details>
+    </section>
+    <section class="panel" aria-label="練習題編輯器">
       <div class="bar">
-        <label for="code">練習程式</label>
+        <label for="code">寫下你的答案</label>
         <button type="button" class="primary" id="run">▶ 執行</button>
       </div>
-      <textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="soft"></textarea>
+      <textarea id="code" placeholder="在這裡寫你的 Python 程式" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="soft"></textarea>
       <div class="keys" role="group" aria-label="程式符號與縮排">
-        <button type="button" data-insert='"' aria-label="雙引號">"</button>
+        <button type="button" data-insert="&quot;" aria-label="插入半形雙引號">" 雙引號</button>
         <button type="button" data-insert="(" aria-label="左小括號">(</button>
         <button type="button" data-insert=")" aria-label="右小括號">)</button>
         <button type="button" data-insert="{" aria-label="左大括號">{</button>
@@ -215,85 +239,133 @@ per:
       {
         id: "print",
         title: "印出第一行",
-        summary: "print() 會把括號裡的內容顯示在輸出區。要顯示文字，就用半形引號把文字包起來。",
-        exercise: "先按「執行」，再把「你好」換成一句你想說的話。",
+        summary: 'print() 會顯示括號裡的內容。要顯示文字，請在文字前後各加一個半形雙引號 "。手機可用編輯器下方的「雙引號」按鈕輸入。',
+        example: "用一行程式印出一句問候。",
+        exampleResult: "你好",
+        exercise: "寫一張有兩行的自我介紹卡。第一行印出「我是小明」，第二行印出「我正在學 Python」。",
+        exerciseResult: "我是小明\n我正在學 Python",
+        hint: "每一行文字各用一次 print()。先打 print(，插入一個雙引號，輸入文字，最後補上第二個雙引號和右括號。",
         code: 'print("你好")',
       },
       {
         id: "input",
         title: "問候你的名字",
         summary: "input() 會等你輸入文字。name 是存放你輸入內容的變數，f 字串會把 {name} 換成你的回答。",
-        exercise: "按「執行」後，在輸出區輸入名字並送出。接著試著多問一次，請對方輸入居住的城市。",
+        example: "問對方的名字。如果回答「小明」，程式會跟小明打招呼。",
+        exampleResult: "小明，你好！",
+        exercise: "做一張旅行小卡。先問「你住在哪裡？」再問「你想去哪裡玩？」。試著輸入「台中」和「台南」。",
+        exerciseResult: "從台中出發，去台南玩！",
+        hint: "兩次 input() 分別存到兩個不同的變數。同一個 f 字串裡可以放兩組大括號，每組放一個變數。",
         code: 'name = input("請輸入你的名字：")\nprint(f"{name}，你好！")',
       },
       {
         id: "if",
         title: "用 if 做判斷",
         summary: "int() 把輸入的文字轉成整數。if 後面的條件成立時，Python 會執行下方縮排的那行，否則執行 else 裡的內容。",
-        exercise: "分別輸入 3 和 0，看看兩次有什麼不同。縮排可以用編輯器下方的按鈕輸入。",
+        example: "把 300 元平均分給輸入的人數。這裡用 3 人示範。",
+        exampleResult: "每人金額： 100.0",
+        exercise: "做一個票價查詢。詢問年齡，滿 12 歲印出「票價 100 元」，未滿 12 歲印出「票價 60 元」。分別用 12 和 11 測試。",
+        exerciseResult: "輸入 12 → 票價 100 元\n輸入 11 → 票價 60 元",
+        hint: "先用 int() 把回答轉成整數。大於或等於寫成 >=。if 和 else 下方的程式要縮排。",
         code: 'people = int(input("請輸入分帳人數："))\nif people > 0:\n    print("每人金額：", 300 / people)\nelse:\n    print("請輸入大於 0 的人數")',
       },
       {
         id: "loop",
         title: "用 for 逐一列出",
         summary: "中括號可以建立清單。for 會依序把清單中的每個項目放進 task，再執行縮排的程式碼。",
-        exercise: "在清單裡加上「運動」，執行後看看會不會多印一行。",
+        example: "把待辦清單裡的每個項目各印一行。",
+        exampleResult: "買牛奶\n寫程式",
+        exercise: "做一個報到程式。先建立包含「小美」、「小華」的名字清單，再用 for 迴圈向每個人說「歡迎」。",
+        exerciseResult: "歡迎，小美！\n歡迎，小華！",
+        hint: "讓迴圈每次取出一個名字。用第二堂課的 f 字串把這個名字放進歡迎詞。",
         code: 'tasks = ["買牛奶", "寫程式"]\nfor task in tasks:\n    print(task)',
       },
       {
         id: "function",
         title: "寫一個函式",
-        summary: "def 可以定義一個函式。每次呼叫 greet() 時，括號裡的值會交給函式裡的 name 使用。",
-        exercise: "再呼叫一次 greet()，把自己的名字放進括號裡。",
+        summary: "def 可以定義一個函式。每次呼叫函式時，括號裡的值會交給函式使用。",
+        example: "寫一個 greet() 函式，再分別向小明和小美打招呼。",
+        exampleResult: "小明，你好！\n小美，你好！",
+        exercise: "寫一個叫 show_task 的函式。每次呼叫它，先印出「下一件事」，再印出傳進去的待辦事項。分別傳入「洗衣服」和「倒垃圾」。",
+        exerciseResult: "下一件事\n洗衣服\n下一件事\n倒垃圾",
+        hint: "函式裡放兩行 print()，兩行都要縮排。定義完函式，再回到最左邊呼叫它兩次。",
         code: 'def greet(name):\n    print(f"{name}，你好！")\n\ngreet("小明")\ngreet("小美")',
       },
       {
         id: "numbers",
         title: "用數字算總價",
         summary: "int() 可以把輸入的整數文字轉成數字。* 是乘法，+ 是加法，算出的結果可以存到變數裡。",
-        exercise: "輸入 2 杯看看總價，再加上一個運費變數，把運費算進總價。",
+        example: "一杯飲料 55 元，輸入購買的杯數。買 2 杯會得到以下結果。",
+        exampleResult: "總價：110 元",
+        exercise: "做一個時間換算器。先問幾小時，再問幾分鐘，然後把兩個答案換算成總分鐘數。試著輸入 2 小時和 15 分鐘。",
+        exerciseResult: "總共 135 分鐘",
+        hint: "一小時有 60 分鐘。先把小時數乘以 60，再加上額外的分鐘數。",
         code: 'price = 55\nquantity = int(input("要買幾杯？"))\ntotal = price * quantity\nprint(f"總價：{total} 元")',
       },
       {
         id: "strings",
         title: "整理輸入的文字",
-        summary: "字串的 strip() 會去掉前後空白，len() 可以算它的長度。試著在名字前後多打幾個空格，再觀察結果。",
-        exercise: "用 if 判斷整理後的名字是不是空字串，沒輸入名字時就提示「請輸入名字」。",
+        summary: "strip() 會去掉文字前後的空白。len() 可以算字串的長度。",
+        example: "請對方輸入名字，再顯示整理後的名字和字數。這裡用前後各有兩個空格的「小明」示範。",
+        exampleResult: "名字：小明\n字數：2",
+        exercise: "做一個隊名檢查器。先拿掉輸入前後的空白，再檢查隊名有沒有滿 4 個字。用「藍天小隊」和「藍天」測試。",
+        exerciseResult: "輸入「藍天小隊」→ 隊名可用\n輸入「藍天」→ 隊名至少要 4 個字",
+        hint: "先用 strip()，再把 len() 算出的字數拿來和 4 比較。",
         code: 'name = input("請輸入你的名字：").strip()\nprint(f"名字：{name}")\nprint(f"字數：{len(name)}")',
       },
       {
         id: "lists",
         title: "用清單記下採買項目",
         summary: "append() 會把新項目加在清單的最後面。清單的索引從 0 開始，所以 items[0] 會取得第一項。",
-        exercise: "再問一次要加什麼，把第二個回答也放進清單，最後印出清單共有幾項。",
+        example: "採買清單原本有雞蛋、牛奶。輸入「吐司」後，印出第一項和完整清單。",
+        exampleResult: "第一項： 雞蛋\n雞蛋\n牛奶\n吐司",
+        exercise: "做一份閱讀清單，裡面先放「故事書」。詢問使用者想加入哪兩本書，每問一次就加入一本。最後只印出清單裡共有幾本書。",
+        exerciseResult: "閱讀清單共有 3 本書",
+        hint: "先建立含有一本書的清單，再用 append() 加入兩個回答。len() 也能數清單裡有幾個項目。",
         code: 'items = ["雞蛋", "牛奶"]\nitem = input("想加買什麼？")\nitems.append(item)\nprint("第一項：", items[0])\nfor item in items:\n    print(item)',
       },
       {
         id: "while",
         title: "重複詢問直到答對",
         summary: "while 會在條件成立時重複執行。!= 代表不等於，所以只要答案還不對，就會再問一次。",
-        exercise: "先猜一個錯誤的數字，再猜 7。接著加一個變數，答對後顯示你猜了幾次。",
+        example: "讓使用者猜數字，直到輸入 7 才結束。試著先輸入 3，再輸入 7。",
+        exampleResult: "答對了！",
+        exercise: "做一個報到計數器。每次輸入一個名字，就把報到人數加 1。輸入「結束」時印出人數。用「小美」、「小華」、「結束」測試。",
+        exerciseResult: "共有 2 人報到",
+        hint: "先讓人數從 0 開始，讀到第一個回答。只要回答還不是「結束」，就把人數加 1，再讀下一個回答。",
         code: 'answer = ""\nwhile answer != "7":\n    answer = input("猜一個 1 到 9 的數字：")\nprint("答對了！")',
       },
       {
         id: "dictionary",
         title: "用字典查價格",
         summary: "字典把鍵和值配在一起。這裡的鍵是品名，值是價格。用 in 確認品名存在後，就可以用 prices[item] 取出價格。",
-        exercise: "在字典中加上紅茶和它的價格，再分別查詢紅茶與一個沒有設定價格的品項。",
+        example: "用飲料名稱查價格。這裡輸入「奶茶」。",
+        exampleResult: "奶茶：55 元",
+        exercise: "做一個課表查詢。把「星期一」對應到「數學」，「星期二」對應到「英文」。詢問要查哪一天，如果字典裡沒有那天，就印出「今天沒有課」。",
+        exerciseResult: "輸入「星期一」→ 數學\n輸入「星期三」→ 今天沒有課",
+        hint: "字典的值也可以是文字。先用 in 確認輸入的星期在字典裡，再用中括號查那一天的課。",
         code: 'prices = {"奶茶": 55, "咖啡": 65}\nitem = input("想查哪一種飲料？").strip()\nif item in prices:\n    print(f"{item}：{prices[item]} 元")\nelse:\n    print("查無此品項")',
       },
       {
         id: "errors",
         title: "看懂並處理錯誤",
         summary: "如果 int() 收到不能轉成整數的文字，會發生 ValueError。try 裡出現這種錯誤時，Python 會執行 except 裡的程式。",
-        exercise: "分別輸入 20 和「二十」。再暫時移除 try 和 except，觀察錯誤訊息會指向哪一行。",
+        example: "詢問年齡，算出明年的年齡。先輸入 20，再重新執行並輸入「二十」。",
+        exampleResult: "輸入 20 → 明年你就 21 歲。\n輸入「二十」→ 請輸入整數，例如 20。",
+        exercise: "做一個雞蛋數量計算器。一盒有 6 顆蛋，問要買幾盒，再算出總顆數。遇到不能轉成整數的回答，要請對方用數字輸入。",
+        exerciseResult: "輸入 3 → 總共 18 顆蛋\n輸入「三」→ 請用數字輸入盒數",
+        hint: "把 int() 和計算總顆數的程式放在 try 裡。用 except ValueError: 顯示提示。",
         code: 'try:\n    age = int(input("請輸入年齡："))\n    print(f"明年你就 {age + 1} 歲。")\nexcept ValueError:\n    print("請輸入整數，例如 20。")',
       },
       {
         id: "project",
         title: "小專題：飲料點單機",
         summary: "把字典、while 迴圈和加法放在一起。每次輸入品名，程式就把該飲料的價格加進總額，輸入「結帳」後印出總額。",
-        exercise: "先點一杯奶茶和一杯咖啡，確認總額是 120 元。接著試著記錄品名，結帳時列出每杯飲料。",
+        example: "依序輸入「奶茶」、「咖啡」、「結帳」，看看每次點單後的金額。",
+        exampleResult: "已加入 奶茶，目前 55 元\n已加入 咖啡，目前 120 元\n總共 120 元",
+        exercise: "做一個單字小幫手。用字典記住 apple 是「蘋果」、dog 是「狗」。反覆詢問要查的單字，有找到就印出中文，沒找到就印出「查無單字」。輸入「離開」後印出成功查到幾次。依序用 apple、cat、dog、離開測試。",
+        exerciseResult: "蘋果\n查無單字\n狗\n共查到 2 次",
+        hint: "先用字典完成查一個單字，再用 while 反覆查詢。只有查到時才把次數加 1。",
         code: 'prices = {"奶茶": 55, "咖啡": 65}\ntotal = 0\nitem = input("請輸入品名，或輸入「結帳」：").strip()\nwhile item != "結帳":\n    if item in prices:\n        total += prices[item]\n        print(f"已加入 {item}，目前 {total} 元")\n    else:\n        print("請輸入奶茶或咖啡。")\n    item = input("下一杯？輸入「結帳」可結束：").strip()\nprint(f"總共 {total} 元")',
       },
     ];
@@ -307,16 +379,23 @@ per:
     const answer = document.querySelector("#answer");
     const promptLabel = document.querySelector("#prompt");
     const drafts = new Map();
-    const storageKey = "python-practice-room:";
+    const previousStorageKey = "python-practice-room:";
+    const storageKey = previousStorageKey + "exercise:";
     let currentLesson;
     let worker;
     let workerUrl;
     let watchdog;
 
-    function readDraft(id) {
-      if (drafts.has(id)) return drafts.get(id);
-      try { return localStorage.getItem(storageKey + id); }
-      catch { return null; }
+    function readDraft(lesson) {
+      if (drafts.has(lesson.id)) return drafts.get(lesson.id);
+      try {
+        const draft = localStorage.getItem(storageKey + lesson.id);
+        if (draft !== null) return draft;
+        const previousDraft = localStorage.getItem(previousStorageKey + lesson.id);
+        return previousDraft === lesson.code ? null : previousDraft;
+      } catch {
+        return null;
+      }
     }
 
     function saveDraft() {
@@ -335,13 +414,30 @@ per:
       status.textContent = message;
     }
 
+    function showExampleCode(code) {
+      const parts = code.split(/(")/).map(part => {
+        if (part !== '"') return document.createTextNode(part);
+        const quote = document.createElement("span");
+        quote.className = "quote";
+        quote.textContent = part;
+        return quote;
+      });
+      document.querySelector("#example-code").replaceChildren(...parts);
+    }
+
     function loadLesson() {
       finish("準備就緒");
       currentLesson = lessons.find(lesson => lesson.id === lessonSelect.value);
       document.querySelector("#lesson-title").textContent = currentLesson.title;
       document.querySelector("#lesson-summary").textContent = currentLesson.summary;
+      document.querySelector("#example-task").textContent = currentLesson.example;
+      showExampleCode(currentLesson.code);
+      document.querySelector("#example-result").textContent = currentLesson.exampleResult;
       document.querySelector("#lesson-exercise").textContent = currentLesson.exercise;
-      editor.value = readDraft(currentLesson.id) ?? currentLesson.code;
+      document.querySelector("#exercise-result").textContent = currentLesson.exerciseResult;
+      document.querySelector("#exercise-hint").textContent = currentLesson.hint;
+      document.querySelector("#exercise-help").open = false;
+      editor.value = readDraft(currentLesson) ?? "";
       editor.setSelectionRange(0, 0);
       editor.scrollTop = 0;
       output.textContent = "";
@@ -385,6 +481,12 @@ per:
           if (!output.textContent) output.textContent = "程式沒有印出任何內容。";
           break;
         case "error":
+          if (/^(SyntaxError|NameError):/.test(data.value) &&
+              (/^\s*print\(\s*\p{Script=Han}+(?:[ ，。！？]\p{Script=Han}*)*\s*\)\s*$/mu.test(editor.value) ||
+               /[“”＂]/.test(editor.value))) {
+            showError('請檢查文字前後的引號。用「雙引號」按鈕可以打出半形符號，例如 print("你好")。\n' + data.value);
+            break;
+          }
           showError(data.value);
           break;
       }
@@ -397,6 +499,11 @@ per:
       }
       output.textContent = "";
       output.classList.remove("error");
+      if (!editor.value.trim()) {
+        status.textContent = "請先在編輯器寫下練習題的程式。";
+        editor.focus();
+        return;
+      }
       status.textContent = "執行中";
       runButton.textContent = "■ 停止";
       runButton.classList.add("stop");
